@@ -1,4 +1,4 @@
-# SPARC — Systemized Policy and Regulatory Controls
+# SPARC — Systematic and Regulatory Compliance
 
 Welcome to the official SPARC wiki. SPARC is a Rails application for managing NIST 800-53 compliance documentation — System Security Plans (SSPs), Security Assessment Results (SARs), Component Definitions (CDEFs), Security Assessment Plans (SAPs), Plans of Action & Milestones (POA&Ms), and control catalogs. It replaces spreadsheet-based workflows with a web UI and REST API, with full OSCAL export support.
 
@@ -6,18 +6,18 @@ Welcome to the official SPARC wiki. SPARC is a Rails application for managing NI
 
 | Resource | Link |
 |----------|------|
-| Repository | [Rebel-Raiders/sparc](https://github.com/Rebel-Raiders/sparc) |
-| Releases | [All releases](https://github.com/Rebel-Raiders/sparc/releases) |
-| Issues | [Open issues](https://github.com/Rebel-Raiders/sparc/issues) |
+| Repository | [risk-sentinel/sparc](https://github.com/risk-sentinel/sparc) |
+| Releases | [All releases](https://github.com/risk-sentinel/sparc/releases) |
+| Issues | [Open issues](https://github.com/risk-sentinel/sparc/issues) |
 | Current Version | **v3.4.0** |
 
 ## Wiki Sections
 
 ### [Role-Based Access Control (RBAC)](RBAC)
-29 roles aligned with NIST SP 800-37 Rev. 2 and OSCAL standards, 20 granular permission keys, instance vs. project scoping, and the Instance Admin bypass flag.
+29 roles aligned with NIST SP 800-37 Rev. 2 and OSCAL standards, 20 granular permission keys, instance vs. authorization boundary scoping, and the Instance Admin bypass flag.
 
 ### [Screens & UI](Screens)
-Complete inventory of every page in the application — Controls Layer, Implementation Layer, Assessment Layer, Project Management, Evidence, Admin, and API endpoints.
+Complete inventory of every page in the application — Controls Layer, Implementation Layer, Assessment Layer, Authorization Boundary Management, Evidence, Admin, and API endpoints.
 
 ### [Core Functions & Features](Core-Functions)
 OSCAL import/export/validation, document processing pipeline, SSP wizard, control mapping, audit logging, heatmap analytics, and more.
@@ -73,7 +73,7 @@ See [Configuration](Configuration) for all environment variables and [Integratio
 This wiki is version-controlled via its own git repository. To contribute:
 
 ```bash
-git clone https://github.com/Rebel-Raiders/sparc.wiki.git
+git clone https://github.com/risk-sentinel/sparc.wiki.git
 cd sparc.wiki
 # Edit or add .md files
 git add . && git commit -m "Update wiki"
