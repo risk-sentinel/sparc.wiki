@@ -1,8 +1,194 @@
 # Changelog
 
-All notable changes to SPARC are documented here. Versions follow semantic versioning. Links reference the [risk-sentinel/sparc](https://github.com/risk-sentinel/sparc) repository.
+All notable changes to SPARC are documented here. Versions follow semantic versioning. Links reference the [risk-sentinel/sparc](https://github.com/risk-sentinel/sparc) repository. Full release notes (with verification evidence) live on each version's [GitHub release page](https://github.com/risk-sentinel/sparc/releases).
 
 ---
+
+## v1.8.6 -- UI Accessibility (WCAG 2.1 AA) + UI Test Net (2026-06-03)
+
+Accessibility + test-infrastructure release. Ships the **Section 508 / WCAG 2.1 AA** burndown ([#599](https://github.com/risk-sentinel/sparc/issues/599), [#602](https://github.com/risk-sentinel/sparc/issues/602)): a WORM (Write-Once, Read-Many) color architecture where semantic helper keys and single-source `.sparc-status` / `.sparc-heading` components own all contrast — views carry no badge/heading hex. **0 axe color-contrast / select-name / label / meta-refresh violations** across the 20 core pages in both light and dark themes. Adds the **UI Test Net** ([#572](https://github.com/risk-sentinel/sparc/issues/572)): Layer 2 Playwright post-deploy smoke and Layer 3 axe-core accessibility ratchet. Dependency patches incl. **puma 8.0.1 → 8.0.2** (PROXY-protocol-v1 injection hardening, [#601](https://github.com/risk-sentinel/sparc/issues/601)). [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.8.6).
+
+## v1.8.5 -- Chromium OAuth Login Fix + DB-Enforced Email Uniqueness (2026-05-29)
+
+Patch release. Restores SSO login in Chromium browsers — the global CSP `form-action 'self'` was blocking the OmniAuth → IdP redirect (Chromium enforces `form-action` on every redirect hop; Firefox does not), so login now relaxes `form-action` to the **configured IdP origins only** ([#593](https://github.com/risk-sentinel/sparc/issues/593)). Adds **database-enforced case-insensitive email uniqueness** via a functional `UNIQUE` index on `LOWER(email)`, plus two base-image `perl` CVE dispositions. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.8.5).
+
+## v1.8.4 -- API Session-from-Token Cookie Bridge (2026-05-27)
+
+Closes [#573](https://github.com/risk-sentinel/sparc/issues/573) (Layer 2 prerequisite of the UI-testing umbrella [#572](https://github.com/risk-sentinel/sparc/issues/572)). Adds `POST /api/v1/sessions/from_token`, which exchanges a SPARC API Bearer token (or OIDC JWT) for a Rails session cookie so headless test runners (Playwright, Cypress, Chromium) can drive the UI as an authenticated user without scraping the login form. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.8.4).
+
+## v1.8.3 -- Deferred Data Migrations (2026-05-27)
+
+Architectural fix removing the deploy kill-loop class of bug. Any `ActiveRecord::Migration` marked `include DeferredDataMigration` registers at `db:migrate` time (fast — no data work) and runs its body post-boot via an in-Puma Solid Queue job. The container binds its port and passes ECS health checks within seconds even on multi-minute data migrations. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.8.3).
+
+## v1.8.2 -- Critical: Back-Matter Promotion UUID Collision Fix (2026-05-27)
+
+Production hotfix. `back_matter_resources.uuid` carries a **global** unique index, but v1.8.0's promotion stored the source OSCAL uuid directly as `BMR.uuid` — two documents legitimately referencing the same source uuid (common across SSP/SAR/SAP/CDEF for shared NIST 800-53 references) crashed the second INSERT mid-migration. Resolves the `Uuid has already been taken` deploy failure. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.8.2).
+
+## v1.8.1 -- Login OIDC Tab CSP Regression Hotfix (2026-05-27)
+
+Production hotfix. The v1.7.0 CSP ([#514](https://github.com/risk-sentinel/sparc/issues/514)) enforced `script-src` with no `'unsafe-inline'`; the login page's tab switching used inline `onclick=` handlers (not nonce-exempt), so users with both local + OIDC/LDAP enabled could not click the Okta/LDAP tabs. Tab handlers moved to nonce'd scripts. Also captures `login_failure` reason codes. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.8.1).
+
+## v1.8.0 -- CdefMutationService + Back-Matter Promotion (2026-05-27)
+
+Minor release. Every CDEF mutation now funnels through **`CdefMutationService`**, which validates the post-mutation OSCAL against the NIST component-definition v1.1.2 schema **before** the transaction commits — an invalid result is rejected pre-commit instead of silently persisting. OSCAL back-matter is **promoted** out of the legacy `import_metadata["back_matter"]` stash to first-class `BackMatterResource` rows across SSP / SAR / SAP / Profile / POA&M, with `BackMatterResourceChange` audit rows on mutation. Bundles [#498](https://github.com/risk-sentinel/sparc/issues/498), [#581](https://github.com/risk-sentinel/sparc/issues/581), [#582](https://github.com/risk-sentinel/sparc/issues/582), [#583](https://github.com/risk-sentinel/sparc/issues/583), [#584](https://github.com/risk-sentinel/sparc/issues/584). [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.8.0).
+
+## v1.7.4 -- Nested-Route id-or-slug + RBAC Permission Gating (2026-05-26)
+
+Patch release closing the last two API contract-drift bugs from the [#433](https://github.com/risk-sentinel/sparc/issues/433) test suite. The `authorization_boundaries` controller and every nested controller under it now accept **either an id or a slug** in the URL ([#574](https://github.com/risk-sentinel/sparc/issues/574)), plus RBAC permission-gating fixes. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.7.4).
+
+## v1.7.3 -- API Contract + Compliance Drift Bundle (2026-05-26)
+
+Patch release fixing five prod drift bugs surfaced by the [#433](https://github.com/risk-sentinel/sparc/issues/433) content-style tests. Notably, five `#update` endpoints (cdef_documents, control_catalogs, control_mappings, profile_documents, and the SSP/SAR/SAP/POA&M document base) now return the **detailed** serialization so callers can read-after-write to confirm a change ([#555](https://github.com/risk-sentinel/sparc/issues/555)). [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.7.3).
+
+## v1.7.2 -- Pagination + Processing-Banner Trap + CI Fix (2026-05-24)
+
+Patch release. `Api::V1::BaseController#paginate` now reads `params[:items]` / `params[:per_page]` (previously ignored, so every index returned the default) with a clamp at `MAX_PAGINATION_LIMIT = 200` to block `?items=999999` DoS attempts ([#549](https://github.com/risk-sentinel/sparc/issues/549)). Includes a processing-banner fix and a critical CI workflow fix that unblocks image publication. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.7.2).
+
+## v1.7.1 -- Prod Bug Fixes Unblocking API Test Suite (2026-05-24)
+
+Patch release covering three prod issues surfaced during [#433](https://github.com/risk-sentinel/sparc/issues/433) API testing against `sparc.risk-sentinel.org`. Headline: recovers the `cloned_from_id` column on `cdef_documents` (lost on databases that crossed the [#470](https://github.com/risk-sentinel/sparc/issues/470) squash boundary), fixing a 500 on every `/api/v1/cdef_documents` verb ([#537](https://github.com/risk-sentinel/sparc/issues/537)). [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.7.1).
+
+## v1.6.6 -- Hotfix: SeedRunner Converters Version Bump (2026-05-19)
+
+Two-line deploy hotfix ([#495](https://github.com/risk-sentinel/sparc/pull/495)). v1.6.5 added new `converters` seed sections but did not bump `SeedRunner::CURRENT_VERSIONS["converters"]`, so production deploys skipped the section and the new `aws_config_to_nist` Converter never appeared. Bumps `converters` `1.2.0 → 1.3.0`. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.6.6).
+
+## v1.6.5 -- Decoupled AWS Converters with Refresh UI (2026-05-19)
+
+Cleans up the v1.6.4 AWS Labs bootstrap initializer (`ApplicationRecord` autoload `NameError` + 3×-per-boot firing, [#492](https://github.com/risk-sentinel/sparc/issues/492)) and splits the v1.6.4 composite AWS converter into two first-class converters (`aws_config_to_nist`, `aws_security_hub_to_nist`) that operators can **refresh independently** from the converter management page ([#494](https://github.com/risk-sentinel/sparc/issues/494)). [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.6.5).
+
+## v1.6.4 -- AWS Labs CDEF Bootstrap + Admin Refresh Button (2026-05-18)
+
+Patch release delivering the operator-facing half of AWS Labs CDEF runtime ingestion ([#466](https://github.com/risk-sentinel/sparc/issues/466)). A new initializer enqueues `AwsLabsCdefRefreshJob` on the first boot where `SPARC_AWS_LABS_CDEF_ENABLED=true` and no AWS-Labs rows exist, so tenants don't wait for the weekly tick ([#487](https://github.com/risk-sentinel/sparc/issues/487)). Bundles a `faraday` security bump and a `thruster` patch. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.6.4).
+
+## v1.6.3 -- Apache-2.0 License Harmonization (2026-05-18)
+
+Legal-terms harmonization. The top-level `LICENSE` is now **Apache License 2.0**, matching what `NOTICE`, `THIRD_PARTY_NOTICES.md`, the component dispositions, and the `LICENSES/` texts had assumed since v1.6.0 — chosen for its express patent grant and NOTICE provision ([#483](https://github.com/risk-sentinel/sparc/issues/483)). Ships alongside the [#481](https://github.com/risk-sentinel/sparc/issues/481) unmapped-component triage. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.6.3).
+
+## v1.6.2 -- Open-Source Readiness: License Inventory + Policy (2026-05-18)
+
+No new app features — the infrastructure of supply-chain transparency. Consolidates three CycloneDX SBOMs into a canonical license inventory (`license-inventory.json` / `.md`), adds declarative `license-policy.yml` + per-component `license-dispositions.yml` (policy-as-code), enables Trivy `--scanners license`, and removes the only GPL-3.0 runtime dependency ([#472](https://github.com/risk-sentinel/sparc/issues/472)). [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.6.2).
+
+## v1.6.1 -- SBOM-Driven SCA, AWS Labs CDEFs, SAF CLI Hardening (2026-05-17)
+
+Maintenance + capability release. Adds **Grype** SBOM vulnerability scanning consuming the CycloneDX SBOMs (SARIF + HDF, [#461](https://github.com/risk-sentinel/sparc/issues/461)), hardens HDF normalization (Node 22 pin + cdxgen JSON SBOM, [#463](https://github.com/risk-sentinel/sparc/issues/463)), and clears the dependency-bump backlog with the second migration squash. [Release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.6.1).
+
+## v1.6.0 -- HDF ↔ OSCAL Translation Bridge, CMS Attestation Export & OSCAL Export Hardening (2026-05-08)
+
+Minor release. Ships the [#449](https://github.com/risk-sentinel/sparc/issues/449) **HDF ↔ OSCAL translation bridge** — three stateless API endpoints that let tenant compliance pipelines move scan data between the HDF and OSCAL ecosystems without managing the `hdf` CLI on their side. Bundled with [#440](https://github.com/risk-sentinel/sparc/issues/440) **CMS attestation export**, [#451](https://github.com/risk-sentinel/sparc/issues/451) **OSCAL export schema-validation hardening + uniform error UX**, and [#453](https://github.com/risk-sentinel/sparc/issues/453) **OSCAL schemas baked into the container** (decouples runtime validation from NIST GitHub availability — multi-version validation now works air-gapped). **No breaking changes**; existing deployments upgrade in place.
+
+Full release notes (with verification evidence) live on the [v1.6.0 GitHub release page](https://github.com/risk-sentinel/sparc/releases/tag/v1.6.0).
+
+### Highlights
+
+- **HDF ↔ OSCAL translation bridge ([#449](https://github.com/risk-sentinel/sparc/issues/449))** — three new authenticated endpoints under `/api/v1/`:
+  - `POST oscal/sar_from_hdf` — HDF results → OSCAL Assessment Results
+  - `POST oscal/poam_from_hdf` — HDF results → OSCAL Plan of Action and Milestones
+  - `POST hdf/amendments_from_oscal_poam` — OSCAL POA&M → HDF Amendments JSON (round-tripped through `hdf amend verify` before serving)
+- **Optional Evidence back-matter enrichment** — pass `?authorization_boundary_id=N` to either OSCAL emission endpoint and SPARC merges the boundary's Evidence + Attestation records into the OSCAL output as `back-matter.resources[]` (with control-id, attestation provenance, and rlinks). Requires `evidence.read` on the boundary.
+- **`hdf` binary baked into the SPARC container** — `bin/install-hdf.sh` provisions MITRE hdf-libs v3.1.0 from GitHub releases, SHA-256 verified against `checksums.txt`. Same script used by the security_gate CI job; bumping `HDF_LIBS_VERSION` updates both surfaces.
+- **CMS attestation JSON export ([#440](https://github.com/risk-sentinel/sparc/issues/440))** — `Api::V1::AttestationsController#export` emits SPARC attestations in the canonical CMS / SAF CLI 6-field schema, denormalized one record per linked control_id. New `frequency` + `status` columns on `attestations` align SPARC with the upstream pattern without forking the internal model.
+
+### Added
+
+- `app/services/hdf_runner.rb` — Ruby subprocess wrapper centralizing all `hdf` CLI invocations (convert / validate / info / stats / amend_verify / amend_apply / version) with structured error class
+- `app/services/hdf_oscal_translation_service.rb` — three translation flows + back-matter enrichment helpers
+- `app/controllers/api/v1/translations_controller.rb` — public REST surface for the translation bridge
+- `app/services/cms_attestation_export_service.rb` — emits CMS attestation JSON (one record per linked control)
+- `app/controllers/api/v1/attestations_controller.rb` — fills the existing UI-only API gap; CRUD + `:export`
+- `bin/install-hdf.sh` — single source of truth for hdf-cli install (Dockerfile + CI + local dev)
+- `docs/compliance/hdf-oscal-bridge-demo.md` — pipeline-only curl demo for the translation surface
+
+### Changed
+
+- `Dockerfile` bakes the verified `hdf` binary into `/usr/local/bin/` via the bootstrap stage (no curl/gnupg in the production image)
+- `.github/workflows/security.yml` security_gate now uses `bin/install-hdf.sh` instead of an inline curl-tar block
+- `app/models/attestation.rb` gains `frequency` + `status` columns and inclusion validators
+- `attestations` UI form gains frequency + status selects
+- NIST mapping (CA-2, CA-7, RA-3, SI-2) updated for the new translation surface and CMS export
+
+### Fixed (#451)
+
+- **OSCAL export schema-validation leak** — `OscalMetadata#build_oscal_metadata` was merging the entire `metadata_extra` blob into OSCAL output. ProgressTrackable's `processing_stage` / `processing_message` / `processing_*_at` keys leaked into metadata and tripped schema validation. Switched to `slice(*METADATA_EXTRA_KEYS)` allowlist — covers every document type that includes the concern. Version-agnostic.
+- **YAML/XML download 500s** — `download_yaml` / `download_xml` across CDEF, SSP, SAR, POAM, Profile, SAP, and Catalog now rescue `OscalValidationError` and redirect with a flash message that includes the `?skip_validation=1` escape hatch, matching the existing `download_oscal` UX.
+- **Inconsistent error UX across views** — six index views (CDEF, SSP, SAR, POAM, Profile, SAP) replaced their inline plain-link export dropdowns with the shared `_oscal_export_dropdown` partial. The Stimulus controller's new `connect()` hook reads `?oscal_validation_failed=1&oscal_format=…` from the redirected show page and auto-opens the validation modal so direct-URL hits land in the same modal as dropdown clicks. Every human-facing path → same modal, same specific errors.
+
+### Schema infrastructure (#453)
+
+- **OSCAL schemas baked into the container** — new `oscal:bundle_schemas` rake task downloads all 5 supported versions (1.1.1 / 1.1.2 / 1.1.3 / 1.2.0 / 1.2.1) × 8 document types from NIST GitHub release assets at Docker build time and writes them to `lib/oscal_schemas_bundle/v<version>/<file>` plus a `manifest.json` with SHA-256 checksums. `oscal:seed_schemas` extended with three-tier fallback: bundle (offline, checksum-verified) → NIST GitHub fetch → legacy disk fallback. Air-gapped deployments validate against all 5 versions without runtime network dependency.
+- **Two pre-existing bugs fixed in passing**: `OscalSchema::NIST_SCHEMA_URL_TEMPLATE` was pointing at a `raw.githubusercontent.com/.../json/schema/...` path that NIST never published — every fetch was 404'ing and silently falling back to disk; only v1.1.2 was ever loaded into the DB. URL corrected to the GitHub release-asset path. `DOCUMENT_TYPE_MAP` had `oscal_component-definition_schema.json` for component-definition; NIST publishes it as `oscal_component_schema.json` — corrected to match the validator's `SCHEMA_MAP`.
+
+### Migrations
+
+- `add_frequency_and_status_to_attestations` — adds `frequency` (string, nullable) + `status` (string, default `"passed"`, NOT NULL) + index on `status`. Backwards-compatible; existing rows default to `passed`.
+
+### Verified
+
+- `bundle exec rspec` — 2150+ examples, 0 failures, 2 pending (real-binary integration specs gated on `hdf` being on PATH)
+- `bundle exec rubocop` — clean on changed files
+- `bundle exec brakeman` — clean (2 ignored, 0 active)
+- HDF binary install script verified against MITRE release SHA-256
+- OSCAL schema bundle verified end-to-end: 37 schemas downloaded, 37 SHA-256 verified at seed time, 37 loaded into the DB
+
+---
+
+## v1.5.0 -- API Test Suite, Org Migration & Dependency Hardening (2026-05-04)
+
+Minor release. Ships the comprehensive Python pytest API test suite ([#413](https://github.com/risk-sentinel/sparc/issues/413), [PR #432](https://github.com/risk-sentinel/sparc/pull/432) — 247 tests across 18 modules covering every documented endpoint), completes the GitHub org migration to `risk-sentinel` ([#430](https://github.com/risk-sentinel/sparc/issues/430)), and absorbs a wave of dependency security patches and bumps. **No breaking changes** to SPARC user-visible behavior — existing deployments upgrade in place.
+
+Full release notes (with verification evidence and audit context) on the [v1.5.0 GitHub release page](https://github.com/risk-sentinel/sparc/releases/tag/v1.5.0).
+
+### Highlights
+
+- **Python pytest API test suite** — 247 tests, 18 modules, all 95 endpoints covered. Lives at `tests/api/`. ([#413](https://github.com/risk-sentinel/sparc/issues/413), [PR #432](https://github.com/risk-sentinel/sparc/pull/432))
+- **GitHub org migration** — `Rebel-Raiders/sparc` → `risk-sentinel/sparc`. Workflows, cosign identity regex, cross-repo dispatch, docs, wiki, compliance CDEFs all retargeted. ([#430](https://github.com/risk-sentinel/sparc/issues/430), [PR #434](https://github.com/risk-sentinel/sparc/pull/434))
+- **Security patches** — `net-imap` STARTTLS-stripping (GHSA-vcgp-9326-pqcp) + CRLF injection (GHSA-75xq-5h9v-w6px, GHSA-hm49-wcqc-g2xg) ([PR #438](https://github.com/risk-sentinel/sparc/pull/438)); `erb` defense-in-depth against `Marshal.load` of attacker-controlled ERB instances ([PR #410](https://github.com/risk-sentinel/sparc/pull/410)).
+- **`jwt` major bump** — 2.10.2 → 3.1.2. SPARC's JWT consumer surface verified compatible (only one file uses the gem); new regression spec covers happy + rejection paths. ([PR #289](https://github.com/risk-sentinel/sparc/pull/289))
+
+### Added
+
+- Python pytest suite at `tests/api/` — request-level contract coverage for every documented endpoint, parametrized for the three auth modes ([#413](https://github.com/risk-sentinel/sparc/issues/413))
+- API documentation review — Phase 1 closed: 100% endpoint doc coverage, Postman collection now covers all 95 endpoints ([#413](https://github.com/risk-sentinel/sparc/issues/413), [PR #427](https://github.com/risk-sentinel/sparc/pull/427), [PR #428](https://github.com/risk-sentinel/sparc/pull/428), [PR #429](https://github.com/risk-sentinel/sparc/pull/429), [PR #431](https://github.com/risk-sentinel/sparc/pull/431))
+- API procedure document — review-and-automated-testing workflow at `docs/api/SPARC-API-Review-and-Automated-Testing-Procedure.md`
+- OIDC JWT decode regression spec — closes the test-coverage gap for the live JWT happy path ([PR #289](https://github.com/risk-sentinel/sparc/pull/289))
+- `.github/CODEOWNERS` — admin review required for non-admin PRs ([#435](https://github.com/risk-sentinel/sparc/issues/435))
+
+### Changed
+
+- Repository now lives at `https://github.com/risk-sentinel/sparc`. All cross-repo references in workflows (cosign identity regex, `repository_dispatch` target), app code, docs, wiki, and OSCAL CDEF `remarks` retargeted ([#430](https://github.com/risk-sentinel/sparc/issues/430))
+- Implementation plan reorganized — Phase 12 (post-migration test/CI hardening + federation follow-ups) added with priority-ordered backlog ([PR #439](https://github.com/risk-sentinel/sparc/pull/439))
+
+### Security
+
+- **`net-imap` 0.6.3 → 0.6.4** ([PR #438](https://github.com/risk-sentinel/sparc/pull/438))
+  - GHSA-vcgp-9326-pqcp — STARTTLS stripping (MITM could silently prevent TLS upgrade)
+  - GHSA-75xq-5h9v-w6px, GHSA-hm49-wcqc-g2xg — CRLF / command / argument injection
+- **`erb` 6.0.2 → 6.0.4** ([PR #410](https://github.com/risk-sentinel/sparc/pull/410)) — defense-in-depth: prohibit `def_method` on marshal-loaded ERB instances; release-tooling and packaging fixes
+- **`jwt` 2.10.2 → 3.1.2** ([PR #289](https://github.com/risk-sentinel/sparc/pull/289)) — major version bump; the v3 line requires explicit algorithm on JWK verify (SPARC already passes `algorithms: ["RS256"]`), enforces RSA ≥2048 bits (Okta JWKS already meets this), and stricter base64 (RFC 4648). Audit found one consumer (`app/controllers/concerns/api_authentication.rb`); new spec covers a real RS256 token through the full decode path
+
+### Dependencies
+
+- `aws-sdk-s3` 1.219.0 → 1.220.0
+- `aws-sdk-rds` 1.310.0 → 1.311.0
+- `bootsnap` 1.23.0 → 1.24.1
+- `faker` 3.6.1 → 3.8.0
+- `rubyzip` 3.2.2 → 3.3.0 (in-major; only behavioral change in 3.3.0 is `Zip::InputStream` IO-compat refactor — SPARC consumers unaffected)
+- `aws-sdk-core` 3.244.0 → 3.246.0, `aws-sdk-kms` 1.123.0 → 1.124.0, `aws-partitions` 1.1237.0 → 1.1244.0 (transitive)
+
+([PR #437](https://github.com/risk-sentinel/sparc/pull/437) bundled the application-direct deps in this group.)
+
+### Verification
+
+Full RSpec on the merged dependency state: **2076 examples, 0 failures**. `bundle exec rubocop` clean.
+
+---
+
+# Legacy history (pre-v1.x reset)
+
+> The entries below predate SPARC's adoption of the public **v1.x** release
+> line. The `(unreleased)` items (2026-03) and the `v2.x`–`v3.x` versions
+> were the project's earlier internal numbering. They are retained verbatim
+> for traceability; their functionality is present in the current v1.x
+> releases above.
 
 ## (unreleased) -- OSCAL XML Catalog Parameters & Baseline Adjustments (2026-03-11)
 
