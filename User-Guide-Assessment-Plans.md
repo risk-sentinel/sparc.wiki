@@ -1,4 +1,4 @@
-# User Guide: Assessment Plans (SAP)
+# User Guide: Security Assessment Plan (SAP)
 
 An **Assessment Plan** describes *how* the controls in a system will be assessed
 — the methods, scope, and objectives — before the assessment happens. In OSCAL
@@ -19,6 +19,10 @@ requires authentication and a role with SAP permissions — see [RBAC](RBAC).
 - **Where to find it:** *Assessment → Assessment Plans* (`/sap_documents`).
 
 ---
+
+![A Security Assessment Plan detail view showing plan metadata, assessment scope, and associated controls](images/sap_show.png)
+
+*A Security Assessment Plan (SAP) detail view.*
 
 ## At a glance
 
@@ -91,5 +95,5 @@ On the detail page use **Export OSCAL** (validated / unvalidated) or **JSON**.
 - [User Guides index](User-Guides)
 - [System Security Plans (SSP)](User-Guide-System-Security-Plans) — the input to
   the plan.
-- [Assessment Results (SAR)](User-Guide-Assessment-Results) — the next step.
+- [Security Assessment Results (SAR)](User-Guide-Assessment-Results) — the next step.
 - [Screens & UI](Screens) — exhaustive element-level reference.

@@ -21,6 +21,10 @@ permissions — see [RBAC](RBAC).
 
 ---
 
+![A Plan of Action and Milestones detail view showing POA&M items, milestones, and remediation status](images/poam_show.png)
+
+*A Plan of Action & Milestones (POA&M) detail view.*
+
 ## At a glance
 
 ```mermaid
@@ -133,7 +137,7 @@ leveraged relationship on your boundary first (see
 ## Related guides
 
 - [User Guides index](User-Guides)
-- [Assessment Results (SAR)](User-Guide-Assessment-Results) — source of findings.
+- [Security Assessment Results (SAR)](User-Guide-Assessment-Results) — source of findings.
 - [Authorization Boundaries](User-Guide-Authorization-Boundaries) — leveraged
   authorizations.
 - [Evidence & Attestations](User-Guide-Evidence-and-Attestations)

@@ -22,6 +22,10 @@ requires authentication and a role with SSP permissions — see [RBAC](RBAC).
 
 ---
 
+![A System Security Plan detail view showing system characteristics, control implementations, and status](images/ssp_show.png)
+
+*A System Security Plan (SSP) detail view.*
+
 ## At a glance
 
 ```mermaid
@@ -144,5 +148,5 @@ reflect the current state you want to submit.
 - [Control Catalogs & Baselines](User-Guide-Control-Catalogs-and-Baselines) —
   source of the SSP's control set.
 - [Component Definitions (CDEF)](User-Guide-Component-Definitions)
-- [Assessment Plans (SAP)](User-Guide-Assessment-Plans) — the next step.
+- [Security Assessment Plan (SAP)](User-Guide-Assessment-Plans) — the next step.
 - [Screens & UI](Screens) — exhaustive element-level reference.

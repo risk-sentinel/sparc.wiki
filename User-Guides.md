@@ -7,13 +7,20 @@ step, with the primary use cases and workflows for each screen.
 
 SPARC helps compliance teams build and maintain the OSCAL documents that make up
 a FedRAMP / NIST 800-53 authorization package: the **System Security Plan
-(SSP)**, **Assessment Plan (SAP)**, **Assessment Results (SAR)**, and **Plan of
+(SSP)**, **Assessment Plan (SAP)**, **Security Assessment Results (SAR)**, and **Plan of
 Action & Milestones (POA&M)** — plus the control catalogs, baselines, and
 component definitions they build on.
 
 **New here?** Start with [Getting Started](Getting-Started) to stand up and log
 in, then [User Guide: Getting Oriented](User-Guide-Getting-Oriented) for a tour
 of the interface.
+
+> **These guides ship inside the app.** From **v1.13.1**, every SPARC deployment
+> bundles this exact set of guides as an in-app **Help Center** — open it from
+> the **Help & Guides** section in the left sidebar, the **?** button in the top
+> navigation (which deep-links to the guide for the screen you're on), or the
+> **Resources** page. The in-app guides render the same Markdown you see here, so
+> the wiki and the shipped documentation never drift (#784).
 
 ---
 
@@ -68,16 +75,17 @@ flowchart LR
 |---|---|
 | [System Security Plans (SSP)](User-Guide-System-Security-Plans) | Create, enrich, edit control implementations, export |
 | [Component Definitions (CDEF)](User-Guide-Component-Definitions) | Reusable component control sets, bulk apply |
-| [Assessment Plans (SAP)](User-Guide-Assessment-Plans) | Plan how controls will be assessed |
-| [Assessment Results (SAR)](User-Guide-Assessment-Results) | Record pass/fail outcomes, findings |
+| [Security Assessment Plan (SAP)](User-Guide-Assessment-Plans) | Plan how controls will be assessed |
+| [Security Assessment Results (SAR)](User-Guide-Assessment-Results) | Record pass/fail outcomes, findings |
 | [POA&M](User-Guide-POAM) | Track findings, risks, remediations, milestones |
 | [Evidence & Attestations](User-Guide-Evidence-and-Attestations) | Upload evidence, attach attestations |
+| [HDF Amendment Triage](User-Guide-HDF-Amendment-Triage) | Ingest scanner findings, triage into dispositions, export HDF Amendments for CI |
 
 ### Trust store & administration
 
 | Guide | Covers |
 |---|---|
-| [Trust Store](User-Guide-Trust-Store) | Authoritative sources, review & promotion queues, federation |
+| [Compliance Library](User-Guide-Compliance-Library) | Authoritative sources, review & promotion queues, federation |
 | [Security Keys & Smart Cards](User-Guide-Security-Keys) | Enroll a FIDO2 key or CAC/PIV; passwordless sign-in |
 | [Administration](User-Guide-Administration) | Users, roles/permissions, service accounts, audit log |
 
