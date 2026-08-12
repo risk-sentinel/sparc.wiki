@@ -10,9 +10,9 @@ Welcome to the official SPARC wiki. SPARC is a Rails 8.1 application for managin
 | Releases | [All releases](https://github.com/risk-sentinel/sparc/releases) |
 | Issues | [Open issues](https://github.com/risk-sentinel/sparc/issues) |
 | Documentation index | [`docs/MAP.md`](https://github.com/risk-sentinel/sparc/blob/main/docs/MAP.md) — full `docs/` inventory |
-| Current Version | **v1.13.0** |
+| Current Version | **v1.15.5** |
 
-> **Versioning note:** SPARC's public release line is **v1.x** (current: v1.13.0).
+> **Versioning note:** SPARC's public release line is **v1.x** (current: v1.15.5).
 > Older `v2.x`–`v3.x` entries in the [Changelog](Changelog) are the project's
 > pre-reset numbering, retained for historical traceability.
 
@@ -35,6 +35,9 @@ Complete inventory of every page in the application — Controls Layer, Implemen
 
 ### [Core Functions & Features](Core-Functions)
 OSCAL import/export/validation, the document processing pipeline, SSP/SAR wizards, control mapping, converters (CCI / AWS), KSI validations, the HDF ↔ OSCAL bridge, authoritative-source federation, and audit logging.
+
+### [OSCAL End to End](OSCAL-End-to-End)
+How SPARC, SAF CLI, InSpec and Heimdall fit together — what binds each OSCAL model to the previous one, the three layers against a single authorization boundary, how every scanner is normalized into the same shape, UUID stability across reuse, leveraged/federated authorizations, and why an accelerated ATO is not a continuous one.
 
 ### [Framework Mapping](Framework-Mapping)
 How SPARC maps external frameworks — DISA STIG, CIS Benchmarks, CCI, SCAP/OVAL — to NIST SP 800-53 via OSCAL, and the roadmap for expanding coverage.

@@ -194,7 +194,7 @@ Summary tiles showing total catalogs, families, and controls. Table listing all 
 
 | | |
 |---|---|
-| **Route** | `GET /control_catalogs/:id` |
+| **Route** | `GET /control_catalogs/:uuid` — the OSCAL document uuid. The name-derived slug and the numeric id still resolve and 301 onto it (#881) |
 | **Controller** | `ControlCatalogsController#show` |
 | **Auth** | Public |
 
@@ -229,7 +229,7 @@ File upload form accepting JSON and XML catalog files for import.
 
 | | |
 |---|---|
-| **Routes** | `GET /control_families/:id`, `GET /control_families/:id/edit` |
+| **Routes** | `GET /control_catalogs/:uuid/control_families/:code` (e.g. `.../control_families/ac`), `GET /control_families/:id/edit`. The bare `GET /control_families/:id` 301s onto the catalog-scoped form (#881) |
 | **Controller** | `ControlFamiliesController#show`, `#edit` |
 | **Auth** | Public (show), Authenticated (edit) |
 
@@ -239,7 +239,7 @@ Family detail shows controls within the family. Edit form includes family code, 
 
 | | |
 |---|---|
-| **Routes** | `GET /catalog_controls/:id/edit` |
+| **Routes** | `GET /control_catalogs/:uuid/controls/:control_id` — a control's own page, new in #881. Also `.../controls/:control_id/edit`. `:control_id` is the canonical form (`ac-2`, `ac-1a`, `ac-19.4.b.1`); the legacy `GET /catalog_controls/:id[/edit]` 301s onto it |
 | **Controller** | `CatalogControlsController#edit` |
 | **Auth** | Authenticated |
 
@@ -585,6 +585,28 @@ Form for adding OSCAL assessment result metadata: results, observations, finding
 
 Summary tiles. Lists all evidence items with filters for type, status, authorization boundary, and associated control. Search functionality. "Upload" button for new evidence.
 
+#### Evidence Upload / Edit
+
+| | |
+|---|---|
+| **Route** | `GET /evidences/new`, `GET /evidences/:id/edit` |
+| **Controller** | `EvidencesController#new` / `#edit` |
+| **Auth** | Required (`evidence.write`, boundary-scoped) |
+
+Editable fields: **Title**, **Evidence Type**, **Status**, **Description**, **Source**, **Authorization Boundary**, **Controls** (catalog-backed picker), and the **Evidence File** dropzone (click or drag-and-drop; accepted extensions come from `EvidenceUploadPolicy`, archives excluded).
+
+**Controls** is a type-ahead search over loaded catalogs (`control_picker_controller.js` → `GET /controls/lookup`, the session-authenticated sibling of `GET /api/v1/controls`; both run `ControlLookupService`). Selections render as removable chips and post canonical identifiers through a hidden `evidence[control_ids]` field. It replaced a free-text box, in which a typed identifier was easy to get subtly wrong — control identifiers have three legitimate forms (#852) and the one SPARC displays is not the one catalogs store. Enhancements (`ac-2.1`) are selectable in their own right. When the boundary carries a baseline the search narrows to it and says so; otherwise it covers every loaded catalog.
+
+A link whose identifier matches no loaded catalog renders as an **unrecognised** chip rather than being hidden, so it can be seen and re-picked instead of silently discarded on save. Server-side validation of stored identifiers — across evidence, profiles, converters and mappings — is deliberately **not** part of this change; it is [#911](https://github.com/risk-sentinel/sparc/issues/911), because the rule has to be designed once against catalogs as the source of truth rather than per screen.
+
+**Collected By** and **Collection Date** are read-only (#903). SPARC stamps both on save — UTC timestamp and the signed-in user — so collection provenance is system-recorded rather than self-asserted (NIST AU-10). They render as plain text with a "recorded automatically" note.
+
+A file is **required** when creating, optional when editing a record that already has one. The requirement is enforced by `dropzone_controller.js` on submit, not the native `required` attribute — the input is visually hidden, and Chrome silently refuses to submit a form containing a required control it cannot focus (#902).
+
+Submit actions: **Upload Evidence** (or **Update Evidence**), **Save and add another** (create only, carries boundary + type forward), **Cancel**.
+
+Feedback (#902): success confirms the **file** by name, size and SHA-256 prefix; failures render as a red flash that persists until dismissed, with the form's contents preserved. Submissions rejected before reaching Rails — an edge WAF block, a proxy size limit, a dropped connection — are reported client-side by `submit_feedback_controller.js` with the HTTP status.
+
 #### Evidence Detail
 
 | | |
@@ -780,7 +802,19 @@ Records a leveraged (inherited) authorization on the leveraging boundary (#396).
 | **Controller** | `Admin::UsersController#index` |
 | **Auth** | Instance Admin |
 
-Search input, status filter, paginated user list (25 per page). Each row shows email, display name, status, creation date. Actions: View, Suspend/Reactivate.
+Search input, status filter, paginated user list (25 per page). Each row shows email, display name, status, creation date. Actions: View, Suspend/Reactivate, and **New User**.
+
+#### New User
+
+| | |
+|---|---|
+| **Route** | `GET /admin/users/new` |
+| **Controller** | `Admin::UsersController#new` |
+| **Auth** | Instance Admin |
+
+Form fields: email, first name, last name, display name, status, Instance Admin checkbox, instance role assignments.
+
+**No password fields (v1.15.4, #877).** The administrator does not choose the new user's credential. On save, SPARC generates a temporary password, flags the account `must_reset_password`, and shows the value once on the resulting User Detail page. Both the account creation and the credential issuance are audited (`user_created`, `admin_temporary_password_issued`).
 
 #### User Detail
 
@@ -795,6 +829,11 @@ Displays:
 - Instance roles assigned
 - Authorization boundary roles assigned
 - Recent audit events (last 50)
+- **Temporary password panel** — shown only on the page load immediately following account creation or a password re-issue. The value is stored only as a bcrypt digest, so it cannot be redisplayed, only re-issued.
+
+Actions: Edit, Suspend/Deactivate/Reactivate, Issue temporary password, Email reset link, Reset security keys.
+
+**Last-admin protection (v1.15.4, #878).** Suspend and Deactivate are refused when the target is the last active administrator; the refusal is surfaced as an error and audited (`user_suspend_refused`, `user_deactivate_refused`). The buttons are already hidden when viewing your own account, so this guard chiefly protects the non-UI paths — the API, the service-account controller, and the inactivity sweep.
 
 #### User Edit
 

@@ -79,6 +79,14 @@ authorization boundary.
    they can do *within this boundary* — see [RBAC](RBAC)).
 4. Save. Use the same section to **edit** a member's role or **remove** them.
 
+The dropdown offers seven built-in roles — Authorizing Official (AO), System
+Owner (SO/ISO), CISO, ISSO, Team Member, Assessor / 3PAO and View Only. An
+operator can narrow that list or add roles of their own with
+`SPARC_AUTH_BOUNDARY_ROLES` ([Configuration](Configuration)), so what you see may
+differ from the defaults. If a role is later removed from that setting, members
+already holding it keep it and stay editable — it simply stops being offered for
+new assignments.
+
 ## How to record a leveraged authorization
 
 Use this when your system inherits controls from an underlying authorized system
@@ -146,6 +154,18 @@ the wizard bundles their current state.
 | "Populate" pulls nothing | The leveraged system reference is incomplete | Re-check the leveraged system name/ID on the leveraged authorization |
 | Can't create a boundary | Your role lacks the permission | Ask an Instance Admin ([Administration](User-Guide-Administration)) |
 | A member can't see documents | Role assigned at the wrong scope | Confirm the boundary-scoped role in the Team members section |
+
+---
+
+## Finding what you need
+
+The authorization boundaries list opens as **cards**, with a **☰ List** toggle if you prefer a
+table. Your choice is remembered for this screen.
+
+Instance Admins can select boundaries for bulk delete in either view — the
+tick-boxes are on the cards as well as the table rows.
+
+See [Browsing a list of documents](User-Guide-Getting-Oriented#browsing-a-list-of-documents) for how cards, lists, search and filters work — they behave the same on every list screen.
 
 ---
 
