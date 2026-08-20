@@ -38,6 +38,15 @@ baseline parameters, back-matter resources, evidence and evidence control links,
 attestations, the KSI catalog and validations, admin credentials, users, and
 discovery. Common verbs include `convert`, `update_fields`, and `export`.
 
+> **New: SSP components.** `/api/v1/ssp_documents/:slug/components` is full CRUD
+> over the components of a system security plan. Components previously had **no
+> API at all** — they could be created, edited and deleted only through the
+> enrichment screen. The endpoints also carry the OSCAL validation pair: a
+> `validation` component recording `validation_type`, `validation_reference` and
+> a link to the authoritative record, joined to the product component it
+> validates. Full details in
+> [`docs/api/endpoints/ssp-components.md`](https://github.com/risk-sentinel/sparc/blob/main/docs/api/endpoints/ssp-components.md).
+
 > **Breaking: `POST /api/v1/users` no longer takes a password (v1.15.4).**
 > `password` and `password_confirmation` are no longer permitted attributes.
 > SPARC generates the initial credential itself, returns it **once** as
@@ -67,14 +76,16 @@ The **HDF ↔ OSCAL bridge** adds three stateless endpoints — `oscal/sar_from_
 > problem and there is nothing you can change about the submitted HDF — the
 > fault is in the upstream converter.
 >
-> **Known limitation:** with the currently pinned hdf-cli (3.4.1) this endpoint
-> returns `502` for real HDF input, because the converter omits OSCAL-required
-> properties (`reviewed-controls`, `finding/description`,
-> `characterization/origin`). Tracked upstream at
-> [mitre/hdf-libs#184](https://github.com/mitre/hdf-libs/issues/184); it returns
-> `200` again once a fixed hdf-libs is pinned. SPARC does not fill the gaps in —
-> `reviewed-controls` is *what the assessment covered*, and synthesising it would
-> produce a document that passes the schema and misstates the assessment.
+> **Resolved in v1.16.0.** This endpoint previously returned `502` for real HDF
+> input on hdf-cli 3.4.1, because the converter omitted OSCAL-required properties
+> (`reviewed-controls`, `finding/description`, `characterization/origin`) —
+> [mitre/hdf-libs#184](https://github.com/mitre/hdf-libs/issues/184). **hdf-cli
+> 3.5.1 fixed it**, and the endpoint now returns `200` with schema-valid
+> assessment-results, verified against the production image. The `502` contract
+> above still stands as the behaviour for any future converter regression: SPARC
+> does not fill the gaps in — `reviewed-controls` is *what the assessment
+> covered*, and synthesising it would produce a document that passes the schema
+> and misstates the assessment.
 
 ### Evidence (v1.12.2)
 
