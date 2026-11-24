@@ -156,25 +156,74 @@ Details in
 and
 [`exchange-index.md`](https://github.com/risk-sentinel/sparc/blob/main/docs/api/endpoints/exchange-index.md).
 
-**FedRAMP vulnerability reports (v1.17.11, #1354, #1384).** A boundary's
+**FedRAMP reports (v1.17.11, #1354, #1384, #1390).** A boundary's
 Vulnerability Detail Report (FedRAMP rule VER-RPT-VDT) and Accepted Vulnerability
-Info (VER-RPT-AVI) for a report period, written from its findings, dispositions
-and FedRAMP evaluations.
+Info (VER-RPT-AVI) for a report period, and its Historical Vulnerability Activity
+(VER-TFR-MRH), written from its findings, dispositions and FedRAMP evaluations;
+and its Certification Package Overview (FRC-CSO-PKG), written from the
+boundary's FedRAMP fields and contacts.
 
 | Endpoints | What they do | Permission |
 |---|---|---|
 | `/api/v1/authorization_boundaries/:id/fedramp/vulnerability_detail_report` | The Vulnerability Detail Report, `?from=&to=` (ISO 8601; default the 30 days ending now) | `evidence.read` |
 | `/api/v1/authorization_boundaries/:id/fedramp/accepted_vulnerability_info` | The Accepted Vulnerability Info, same period parameters | `evidence.read` |
+| `/api/v1/authorization_boundaries/:id/fedramp/historical_ver_activity` | The Historical Vulnerability Activity (VER-TFR-MRH): active and accepted vulnerabilities together; default the 12 months ending now | `evidence.read` |
+| `/api/v1/authorization_boundaries/:id/fedramp/certification_package_overview` | The Certification Package Overview | `evidence.read` |
+| `/api/v1/authorization_boundaries/:id/fedramp/security_decision_record` | The Security Decision Record, from the boundary's FedRAMP statements and its SSP's controls, ports and protocols; `X-SPARC-SDR-Gaps` counts what FedRAMP still requires | `evidence.read` |
 
 - The body is the FedRAMP document itself, validated against FedRAMP's pinned
   schema and for completeness before it is returned.
 - `422` when the boundary has no FedRAMP Certification Package Overview address,
-  or the period cannot be read. `502` with the errors, never the document, if
-  SPARC built a report that fails its own validation.
+  or the period cannot be read; for the overview, when the boundary does not yet
+  record a field it requires (the error lists them). `502` with the errors, never
+  the document, if SPARC built a report that fails its own validation.
+- The address the reports name is the boundary's `fedramp_package_overview_uri`
+  (normally its trust center) or, when `fedramp_overview_from_sparc` is set,
+  SPARC's own overview endpoint under `SPARC_APP_URL` (`https://` only).
 - Each download is audited.
 
 Details in
 [`fedramp-reports.md`](https://github.com/risk-sentinel/sparc/blob/main/docs/api/endpoints/fedramp-reports.md).
+
+**FedRAMP statements (v1.17.11, #1390).** A boundary's answer to each FedRAMP
+rule that applies to its certification profile (type, path, class), and to each
+Key Security Indicator: what its Security Decision Record carries.
+
+| Endpoints | What they do | Permission |
+|---|---|---|
+| `GET /api/v1/authorization_boundaries/:id/fedramp_statements` | The applicable rules (`?kind=frr`) or the KSIs (`?kind=ksi`), each with its answer | `evidence.read` |
+| `GET …/fedramp_statements/:kind/:rule_id` | One rule or KSI and its answer | `evidence.read` |
+| `PUT …/fedramp_statements/:kind/:rule_id` | Record it: status, implementation, validation, assessment; for a KSI also tests and evidence. `201` the first time, `200` after | `evidence.write` |
+
+- Every FedRAMP endpoint (reports, evaluations, statements) answers `422` while
+  the boundary's `fedramp_enabled` is false.
+- `422` for a rule that does not apply to the profile, or a value the SDR
+  schema does not allow. Each change is audited and counts up the boundary's
+  `fedramp_sdr_version`.
+
+Details in
+[`fedramp-statements.md`](https://github.com/risk-sentinel/sparc/blob/main/docs/api/endpoints/fedramp-statements.md).
+
+**FedRAMP significant changes, incidents and ongoing reports (v1.17.11, #1390).** Every change
+the provider evaluated, with its notice deadlines in federal business days and
+its Significant Change Notification (SCN-CSO-INF); and every incident, with its
+report deadlines by class and N-rating and its Initial, Ongoing and Final
+Incident Reports (IEC-CSO-IIR, -OIR, -FIR). Each document is validated before
+it is returned; recording one sent keeps it as sent.
+
+| Endpoints | What they do | Permission |
+|---|---|---|
+| `GET`/`POST /api/v1/authorization_boundaries/:id/fedramp_significant_changes`, `GET`/`PUT …/:change_id` | List, record and update changes (Routine, Adaptive, Transformative), each with its deadlines | `evidence.read` / `evidence.write` |
+| `GET …/fedramp_significant_changes/:change_id/notification`, `POST …/:change_id/notices` | The notification (`422` for a routine change); record a notice sent | `evidence.read` / `evidence.write` |
+| `GET`/`POST /api/v1/authorization_boundaries/:id/fedramp_incidents`, `GET`/`PUT …/:incident_id` | List, record and update incidents, each with its deadlines | `incident.read` / `incident.write` |
+| `GET …/fedramp_incidents/:incident_id/report?type=Initial\|Ongoing\|Final`, `POST …/:incident_id/reports` | A report (the Final needs the resolution); record a report sent | `incident.read` / `incident.write` |
+| `GET /api/v1/authorization_boundaries/:id/fedramp_ongoing_reports`, `…/draft`, `POST …`, `GET …/:report_id` | The Ongoing Certification Report (CCM-OCR-AVL): the reports issued, the report for a period, issue it (kept as issued), one issued | `evidence.read` and `incident.read` / `evidence.write` |
+
+Details in
+[`fedramp-significant-changes.md`](https://github.com/risk-sentinel/sparc/blob/main/docs/api/endpoints/fedramp-significant-changes.md)
+[`fedramp-incidents.md`](https://github.com/risk-sentinel/sparc/blob/main/docs/api/endpoints/fedramp-incidents.md)
+and
+[`fedramp-ongoing-reports.md`](https://github.com/risk-sentinel/sparc/blob/main/docs/api/endpoints/fedramp-ongoing-reports.md).
 
 **Record the FedRAMP evaluation of each vulnerability (v1.17.11, #1354).**
 FedRAMP asks a provider to evaluate every detected vulnerability (FRR.VER).
@@ -195,7 +244,9 @@ next reduction and supplementary information (VER-RPT-VDT).
   outside N0–N5, or a next reduction that is not lower than the current rating.
 - The boundary's `fedramp_package_overview_uri` (the FedRAMP Certification
   Package Overview address FedRAMP's reports name) is set with
-  `PATCH /api/v1/authorization_boundaries/:id`, `https://` only.
+  `PATCH /api/v1/authorization_boundaries/:id`, `https://` only, as are the
+  overview's fields (`fedramp_package`, merged) and contacts
+  (`fedramp_contacts`, a list) (#1390).
 
 Details in
 [`fedramp-evaluations.md`](https://github.com/risk-sentinel/sparc/blob/main/docs/api/endpoints/fedramp-evaluations.md).

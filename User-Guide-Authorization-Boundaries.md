@@ -125,9 +125,168 @@ authorization date is included in the boundary's HDF system document.
 
 ![The Authorization date and Next decision date fields on the boundary Edit page](images/boundary-decision-dates.png)
 
-The **FedRAMP package overview address** is the address of this system's FedRAMP
-Certification Package Overview. FedRAMP's reports name it. It must be an
-`https://` address; leave it blank if the system has none (v1.17.11, #1354).
+### FedRAMP
+
+FedRAMP is something a boundary turns on (v1.17.11, #1390). Open the
+**FedRAMP** section of the **Edit** page and tick **FedRAMP applies to this
+system**. Until you do, the boundary shows no FedRAMP features: no FedRAMP page,
+no FedRAMP card or evaluation column on its Amendments page, and no FedRAMP
+documents in its exchange index. Turning it off again hides them without
+removing anything. (A boundary that already used FedRAMP before v1.17.11 is
+turned on by the upgrade.)
+
+**Certification profile.** Choose the **Certification type** (20x or Rev5),
+**Path** (Program or Agency) and **Class** (A–D). Together they decide which
+FedRAMP rules apply. FedRAMP offers Class A only as a 20x Program
+certification, and the Agency path only for Rev5; SPARC refuses other
+combinations.
+
+**Package overview.** The rest of the section holds what SPARC needs to write
+this system's FedRAMP Certification Package Overview, and the address FedRAMP's
+reports name for it (#1354, #1390).
+
+- **Overview address in FedRAMP reports.** Choose **The address below**
+  (normally your trust center, which FedRAMP requires) and enter the
+  **FedRAMP package overview address**, an `https://` address. Or choose
+  **SPARC's own overview endpoint**; the page shows its address. That choice
+  needs `SPARC_APP_URL` to be an `https://` address, and readers of that
+  endpoint need a SPARC token, so it does not by itself meet FedRAMP's trust
+  center rules.
+- **Service identification** and **Service properties**: the FedRAMP ID,
+  provider, service name, acronym and description, certification type,
+  website, logo address, service model and deployment model are required
+  (marked *). The UEI number, business categories and next ongoing
+  certification report date are optional. The lists offer only the values
+  FedRAMP's schema allows.
+- **Trust center** (optional): its address and description, whether readers
+  must sign in, and, if they must, how to request access.
+- **Contacts**: the provider's contacts as FedRAMP should list them. Use
+  **+ Add contact** for each one. They need no SPARC account. The overview
+  needs a **Security** and a **Sales** contact.
+- **Agencies using the service**: every agency directly using it, one per
+  line, for the Ongoing Certification Report.
+
+Once every required field and both contacts are saved, the boundary's
+**Amendments** page offers **Download Certification Package Overview** (see
+[HDF Amendment Triage](User-Guide-HDF-Amendment-Triage)). Until then, it lists
+what is missing.
+
+### The FedRAMP page
+
+With FedRAMP on, the boundary's **More** menu opens **FedRAMP**: the system's
+answer to each FedRAMP rule and Key Security Indicator, which its Security
+Decision Record carries.
+
+- **FedRAMP rules** lists every rule that applies to the certification profile,
+  grouped by rule family, each with its force (MUST, SHOULD, MAY, …). Where a
+  rule's wording differs by class, you see your class's. For Class A, the rules
+  FedRAMP lists for it as mandatory, recommended and optional are included,
+  with that force. Until the profile is complete, the tab asks you to set it.
+- **Key Security Indicators** lists all of them, with the NIST SP 800-53
+  controls each relates to. A 20x Security Decision Record requires them; a
+  Rev5 system may record them too.
+- Open a rule or KSI to record its **Status** (Implemented, Partially
+  Implemented, Not Implemented) and how it is implemented, validated and
+  verified. A KSI also takes its tests (one per line) and evidence entries
+  (**+ Add evidence**).
+- The counts show how many are answered, by status. The **Security Decision
+  Record version** counts up with every change.
+- The **Security Decision Record** card downloads the record, written from these
+  answers and from the SSP's controls, parameters, ports and protocols (FedRAMP's
+  assigned parameter values fill any the SSP leaves unset, for Rev5). It needs
+  the overview address. Beside it, SPARC lists what FedRAMP still requires: the
+  rules not yet answered, the KSIs for 20x, the Rev5 baseline controls missing
+  from the SSP, and ports and protocols. Record ports and protocols on the SSP's
+  components; OSCAL needs them there anyway.
+- Viewing needs `evidence.read` on the boundary; recording needs
+  `evidence.write`. Each change is audited.
+
+#### Significant changes
+
+The **Significant changes** tab keeps the record FedRAMP requires of every
+change you evaluate (SCN-CSO-EVA, SCN-CSO-MAR).
+
+- **Record a change**: its **Type**, a short description and why it is that
+  type, then what a notification carries: reason, customer impact, new risks,
+  the impact analysis, the impacted KSIs or controls, assessor, related
+  vulnerability, approver, and the plan (summary, planned start and
+  completion, milestones). Tick **Made during an emergency** when you made it
+  first and notify afterwards (SCN-CSO-EMG).
+- A **Routine** recurring change is recorded as evaluated and needs no
+  notification.
+- An **Adaptive** or **Transformative** change lists the notices it needs and
+  when each is due, counted in federal business days (weekends and US federal
+  holidays excluded):
+
+  | Type | Notice | Due |
+  |---|---|---|
+  | Adaptive | After finishing | 10 business days after the finish |
+  | Transformative | Initial plans | 30 business days before the start |
+  | Transformative | Final plans | 10 business days before the start |
+  | Transformative | After finishing | 5 business days after the finish |
+  | Transformative | After verification | 5 business days after verification |
+  | Transformative | Updated documentation published | 30 business days after the finish |
+
+  The start is the actual start once you record it, else the planned start.
+  Record **Started**, **Finished** and **Verification completed** as they
+  happen.
+- **Download notification (JSON)** writes the Significant Change Notification,
+  validated against FedRAMP's schema. The change's page is its human-readable
+  form. Both need the overview address.
+- **Record sent** with the date keeps the notification exactly as it was sent.
+  A notice sent after it was due shows as **Sent late**.
+- The exchange index lists 12 months of notifications. Changes are never
+  deleted. The tab uses `evidence.read` and `evidence.write`.
+
+#### Incidents
+
+The **Incidents** tab shows only to holders of **`incident.read`** on the
+boundary; recording needs **`incident.write`** (see [RBAC](RBAC)).
+`evidence.*` does not open it.
+
+- **Record an incident**: your tracking ID, whether it is a **FedRAMP
+  Reportable Incident** (it affects, or is likely to affect, the
+  confidentiality or integrity of federal customer data), and what the
+  reports carry: coordinator, description, timeline and milestones, the
+  Potential Agency Impact **N-rating**, functional impact, affected agencies,
+  recovery plan, observed activity, indicators of compromise, related CVEs,
+  root cause, response and recovery, resolution, and lessons learned. Times
+  are UTC.
+- Each new N-rating is kept in the incident's history. Until you rate it, a
+  reportable incident is treated as N5, as FedRAMP requires.
+- **Incident reports** lists the Initial, Ongoing and Final reports with when
+  each is due. FedRAMP sets the timeframe by your certification class and the
+  N-rating (from 15 minutes to 3 business days), and whether it is a MUST or a
+  SHOULD. The Initial report counts from the completed reportable evaluation,
+  each Ongoing report from the last report sent until the incident is
+  resolved, and the Final from the resolution.
+- **Download** writes each report, validated against FedRAMP's schema; the
+  Final needs the resolution time. **Record sent** keeps the report exactly as
+  it was sent.
+- Incident reports are never listed in the exchange index. Incidents are never
+  deleted.
+
+#### Ongoing reports
+
+The **Ongoing reports** tab writes the Ongoing Certification Report FedRAMP
+requires every 3 months, covering the whole period since the previous one
+(CCM-OCR-AVL). It shows to holders of `incident.read` (the report summarizes
+incidents) who also hold `evidence.read`; issuing needs `evidence.write`.
+
+- The period runs from the day after the last report issued (or 3 months back,
+  for the first) to today. Change **From** and **To** to choose another.
+- SPARC fills in the changes to FedRAMP answers and the significant changes
+  finished in the period, the changes planned for the next 3 months, a summary
+  of accepted vulnerabilities, the Transformative changes, the agencies using
+  the service, and the FedRAMP Reportable Incidents with their lessons learned
+  (an empty list attests that none occurred).
+- Type the **updated recommendations or best practices** for this report, and
+  any other changes to add, then **Show report** to see it.
+- **Download JSON** writes it, validated against FedRAMP's schema. **Issue
+  report** keeps it exactly as issued; the next report is then due 3 months
+  after the period ends. An issued report is never changed.
+- List the **Agencies using the service** in the boundary's FedRAMP section on
+  the Edit page, one per line.
 
 ## How to add an environment
 

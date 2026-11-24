@@ -236,9 +236,27 @@ internet-reachable vulnerability and `LEV` a likely exploitable one.
 - Recording one needs `evidence.write` on the boundary, the same as a
   disposition. Each one is audited as `fedramp_evaluation_recorded`.
 
+The FedRAMP evaluation column and the **FedRAMP reports** card appear only on a
+boundary that has FedRAMP turned on (#1390; see
+[Authorization Boundaries](User-Guide-Authorization-Boundaries)).
+
 FedRAMP's reports also name the system's **FedRAMP package overview address**,
 which you set on the boundary's **Edit** page (see
 [Authorization Boundaries](User-Guide-Authorization-Boundaries)).
+
+Once it's set, the **FedRAMP reports** card on the triage page downloads them:
+
+- **Vulnerability Detail Report** and **Accepted Vulnerability Info**, for the
+  dates you pick (by default the last 30 days);
+- **Historical Vulnerability Activity** (VER-TFR-MRH, #1390): both lists in one
+  snapshot, for the 12 months ending now.
+
+The same card offers **Download Certification Package Overview** (#1390) once
+the boundary's FedRAMP package overview fields and its Security and Sales
+contacts are saved. The overview names no address, so it doesn't need one.
+Until then, the card lists what is missing.
+
+See [Integrations](Integrations) for what each contains.
 
 ---
 

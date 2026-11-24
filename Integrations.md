@@ -359,10 +359,17 @@ The API is in [API Reference](API-Reference). Permissions: `connections.manage`,
 
 ### FedRAMP reports (v1.17.11)
 
-SPARC writes a boundary's FedRAMP **Vulnerability Detail Report** (rule VER-RPT-VDT) and **Accepted Vulnerability Info** (VER-RPT-AVI), from its scanner findings, its finding dispositions and the provider's FedRAMP evaluation of each vulnerability. Download them from the boundary's triage page, for a chosen period, or over the API ([API Reference](API-Reference)). Both are listed in the boundary's exchange index.
+SPARC writes a boundary's FedRAMP **Vulnerability Detail Report** (rule VER-RPT-VDT), **Accepted Vulnerability Info** (VER-RPT-AVI) and **Historical Vulnerability Activity** (VER-TFR-MRH), from its scanner findings, its finding dispositions and the provider's FedRAMP evaluation of each vulnerability. Download them from the boundary's triage page or over the API ([API Reference](API-Reference)). All three are listed in the boundary's exchange index.
 
-- **Before you start:** both reports name the boundary's FedRAMP Certification Package Overview address. A boundary without one gets no report, and the triage page says so.
-- **Period:** each report covers a period, by default the 30 days ending now. It lists every vulnerability active at any time in the period, or resolved within it, in its state at the end of the period.
+All of this is available only on a boundary that has FedRAMP turned on (#1390).
+
+SPARC also writes the boundary's **Security Decision Record** (SDR-CSO-FRR, #1390) from its answers on the FedRAMP page (each FedRAMP rule that applies to its certification profile, and each KSI) and from its SSP: controls with their status, prose and parameters, and the components' ports and protocols. It is written from whatever is recorded, validated before it is returned, and listed in the exchange index; what FedRAMP still requires of it is listed on the FedRAMP page.
+
+SPARC also writes the boundary's **Certification Package Overview** (FRC-CSO-PKG, #1390) from the FedRAMP fields and contacts on the boundary's **Edit** page: service identification, service properties, the trust center and the contacts. The assessor, advisors, certified services and third-party information resources are not included yet. It is listed in the exchange index once every required field and a Security and a Sales contact are recorded.
+
+- **Before you start:** every vulnerability report names the boundary's FedRAMP Certification Package Overview address. A boundary without one gets no report, and the triage page says so. The address is the one set on the boundary (normally the trust center), or SPARC's own overview endpoint if the boundary chooses it. That endpoint needs `SPARC_APP_URL` to be `https://`, and its readers need a SPARC token.
+- **Period:** the two reports cover a period you choose, by default the 30 days ending now. Each lists every vulnerability active at any time in the period, or resolved within it, in its state at the end of the period.
+- **Historical activity:** one snapshot of both lists, the Vulnerability Detail Report's entries as active and the Accepted Vulnerability Info's as accepted, for the 12 months ending now. It's the document FedRAMP asks providers to make available for automated retrieval, and it carries when it was generated instead of a period.
 - **A vulnerability** is a control whose scan results ever failed. Its tracking identifier is the control id, which stays the same across scans. It was detected at its first failing result.
 - **Accepted vulnerabilities** appear only in the Accepted Vulnerability Info, never in the Vulnerability Detail Report. A vulnerability is accepted when an approved disposition accepts the risk (a waiver, an operational requirement, or a NIST risk marked `accepted`), or when it isn't remediated within 192 days of its evaluation (VER-TFR-MAV).
 - **Final disposition:** an approved false positive is `False Positive`; a control whose newest result passes is `Remediated`; an approved risk adjustment that is still detected is `Partially Mitigated`. Otherwise the vulnerability is still active.

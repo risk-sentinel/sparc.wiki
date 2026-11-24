@@ -18,6 +18,9 @@ SPARC connects, for automation, to any system that publishes FedRAMP, OSCAL, HDF
   - Each version is validated and kept by SHA-256; one that fails is kept with its errors shown.
   - A document takes effect only when a reviewer of the receiving boundary accepts it, seeing what changed since the version in effect. Only a byte-identical re-delivery skips review. The uploader cannot decide their own upload.
   - An accepted HDF document goes into the boundary's findings.
+  - **A document viewer** shows what the provider sent, laid out for each FedRAMP document type, HDF results by control, XCCDF results by rule and anything else in a general view. It opens on the **change list**, with **side by side**, this version and the compared version as the other tabs. **Compare with** any other version of the same document; that comparison is calculated on request and not stored.
+  - **Ask about this** on any place in the document adds it, with its location and values, to the reviewer's questions for the provider, which go with Respond or Reject. **Download review** writes the review as Markdown or JSON to send to the provider out of band ([#1394](https://github.com/risk-sentinel/sparc/issues/1394) will send it automatically).
+  - A version that failed validation says what is wrong and what is needed, from FedRAMP's schema, and can be responded to or rejected so the provider is told. It still can never be accepted.
   - New permissions: `exchange.upload`, `exchange.review`, `connections.manage`.
 - **Push:** a provider can push a changed document, signed with an Ed25519 key pinned on the connection (two allowed, for rotation). SPARC accepts it only within 5 minutes of its timestamp, once per signature, from the connection's IP ranges, and rate-limited. It then pulls the document fresh from its registered address: the same bytes confirm the push; anything else is received as an **unconfirmed push**, flagged and never accepted without a person.
 - **Class A:** a Class A connection records the framework its certification rests on (FedRAMP Rev5 or Ready, SOC 2 Type II, GovRAMP) and its date, and is flagged expired 12 months later. Its assessment materials, such as a SOC 2 report or a Readiness Assessment Report, are added on the connection and reviewed on the boundary, kept by SHA-256 and not schema-checked.
@@ -26,11 +29,19 @@ SPARC connects, for automation, to any system that publishes FedRAMP, OSCAL, HDF
 - **FedRAMP evaluation and reports:**
   - The triage page records the provider's FedRAMP evaluation of each failing finding: internet-reachable, likely exploitable, the Potential Agency Impact N-rating (N0–N5) and its history, and the planned next reduction.
   - From these, the findings and their dispositions, SPARC writes the boundary's FedRAMP **Vulnerability Detail Report** and **Accepted Vulnerability Info** (FedRAMP VER-RPT-VDT and VER-RPT-AVI, effective 2026-12-07), validated before they are returned.
-  - A boundary records its Certification Package Overview address, which the reports name.
+  - SPARC also writes the boundary's **Historical Vulnerability Activity** (VER-TFR-MRH): active and accepted vulnerabilities in one snapshot, by default for the 12 months ending now, from the triage page, the API and the exchange index.
+  - A boundary records its Certification Package Overview address, which the reports name: its trust center's address, or SPARC's own overview endpoint.
+  - **FedRAMP is turned on per boundary**, with its certification profile (type, path, class). Until it is on, the boundary shows no FedRAMP features. A boundary already using FedRAMP is turned on by the upgrade.
+  - A boundary's **FedRAMP page** records its answer to each FedRAMP rule that applies to its profile and to each Key Security Indicator. It's on the boundary's More menu and the API.
+  - SPARC writes the boundary's **Security Decision Record** from those answers and its SSP's controls, parameters, ports and protocols, validated before it is returned, and lists what FedRAMP still requires of it.
+  - The FedRAMP page's **Significant changes** tab records every change evaluated (Routine, Adaptive, Transformative), shows when each notice is due in federal business days (weekends and US federal holidays excluded), writes the **Significant Change Notification**, and keeps each notice as sent. The exchange index lists 12 months of them.
+  - Its **Incidents** tab records each incident with its N-rating history, shows when each Initial, Ongoing and Final report is due by class and N-rating, and writes each **Incident Report**. New permissions: `incident.read` and `incident.write`.
+  - Its **Ongoing reports** tab writes the quarterly **Ongoing Certification Report** from the boundary's FedRAMP answers, significant changes, accepted vulnerabilities, incidents and its list of agencies using the service, with the recommendations you type, and keeps each report as issued.
+  - SPARC writes the boundary's **Certification Package Overview** (FRC-CSO-PKG) from new FedRAMP fields and contacts on the boundary's Edit page, validated before it is returned, from the triage page, the API and the exchange index.
 - **A FedRAMP sample package** in `samples/fedramp-package-demo/`: one valid document of each type and invalid variants. A demo instance loads it into a boundary.
 - **Security:** the triage page's OSCAL POA&M download now requires `evidence.read` on the boundary. From v1.17.9 to v1.17.10, any signed-in user could download any boundary's POA&M.
 
-**Upgrading:** an image swap from v1.17.10. Three migrations run at startup, and seed sections refresh the KSI crosswalk and the built-in roles' new permissions. See [Upgrading](Upgrading).
+**Upgrading:** an image swap from v1.17.10. Eight migrations run at startup, and seed sections refresh the KSI crosswalk and the built-in roles' new permissions. See [Upgrading](Upgrading).
 
 [Full release notes](https://github.com/risk-sentinel/sparc/releases/tag/v1.17.11).
 
