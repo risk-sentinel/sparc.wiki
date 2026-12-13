@@ -27,8 +27,8 @@ detail is on [RBAC](RBAC).
 - **Prerequisites:** the boundary the documents belong to.
 - **Where to find it:**
   - **Connections:** your account menu → **Administration → Connections** (next
-    to Roles), or the left sidebar's **Settings → Connections**. Both are shown
-    only to someone the screen admits.
+    to Roles), or the **Settings** tab's menu → **Organization → Connections**.
+    Both are shown only to someone the screen admits.
   - **Received documents:** the boundary's page → the **Evidence** section →
     **Received documents**. A connection's page also links to the boundary's
     received documents.
@@ -200,7 +200,9 @@ Each valid version is compared with the version in effect when it arrived, and
 every change is classed:
 
 - **Regression:** a new failure, a new vulnerability, an implementation status
-  moving down, a required field going blank, or a class change.
+  moving down, a required field going blank, or a change to a package
+  overview's identity: its certification type, path or class, FedRAMP package
+  ID or trust center address.
 - **Improvement:** the reverse of each of those.
 - **Neutral:** anything else that changed.
 

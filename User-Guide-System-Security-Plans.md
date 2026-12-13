@@ -23,8 +23,8 @@ requires authentication and a role with SSP permissions — see [RBAC](RBAC).
 - **Prerequisites:** a **baseline** (profile) to build from — see
   [Control Catalogs & Baselines](User-Guide-Control-Catalogs-and-Baselines).
   Optionally a **Component Definition (CDEF)** to seed component narratives.
-- **Where to find it:** *Implementation → System Security Plans*
-  (`/ssp_documents`).
+- **Where to find it:** the **SSPs** tab (`/ssp_documents`). Inside a
+  boundary, the boundary's **SSP** tab shows only that boundary's plan.
 
 ---
 
@@ -61,21 +61,27 @@ the assessment layer (SAP/SAR) and the ATO package.
 
 ## How to create an SSP with the wizard
 
-1. Go to *Implementation → System Security Plans* (`/ssp_documents`).
+1. Open the **SSPs** tab (`/ssp_documents`).
 2. Click **Create New SSP** to open the wizard (`/ssp_documents/wizard`).
 3. **Select a baseline/profile** — this determines the control set. Only
    **published** baselines are listed: the SSP's statement parts come from the
    resolved catalog publishing produces.
 4. **Select a CDEF** (optional) — to seed component-provided implementations.
-5. Enter **system details**: name, version, description.
+5. Enter **system details**: name, version, description, and choose the
+   **Authorization Boundary** the SSP belongs to (required).
 6. Submit. SPARC generates the SSP with one control entry per baseline control,
    and a row for each of its statement parts to answer, exactly as **Create from
    profile** does.
 
 ## How to import or upload an existing SSP
 
-- From the SSP list, use **Upload File** to submit an existing document. Uploaded
-  files are parsed asynchronously — the detail page shows a **processing
+- From the SSP list, use **Upload File** to submit an existing document.
+  **Create → SSP** in the header (or **+ New** beside SSPs on the Overview) opens
+  the same upload page. Inside a boundary, the menu reads **Create in** *(the
+  boundary's name)* and the upload form has that boundary already chosen. The
+  page also links to the wizard (**or Create from Wizard**) and to **Create from
+  Published Profile**.
+- Uploaded files are parsed asynchronously — the detail page shows a **processing
   spinner** and refreshes every few seconds until it reaches **completed** (or
   shows a **failure banner** if parsing fails).
 - The **Source** badge on the list marks how each SSP was created: **Wizard**,
@@ -103,9 +109,22 @@ Enrichment adds the OSCAL metadata an SSP needs beyond control narratives.
    authorization boundary description entered here also appear on the SSP's
    boundary, and an edit made on the boundary appears here. A published SSP
    keeps the values it was published with.
-3. Save. The detail page now shows the **System Characteristics**,
-   **Components**, and **Users** cards, and the OSCAL badge flips to
-   **Enriched**.
+
+   **+ Add** adds a row; **Remove row** takes off a row you added and haven't
+   saved yet.
+3. Click **Save Enrichment Data**. You stay on the Enrich page, where you
+   were, with **SSP enrichment data saved.** above the form. The detail page
+   now shows the **System Characteristics**, **Components**, and **Users**
+   cards, and the OSCAL badge flips to **Enriched**.
+
+If anything can't be saved, nothing is saved. The page doesn't reload:
+- what you typed stays;
+- the message above the form names each row and field, for example
+  "Component 3: Title can't be blank";
+- each of those fields is outlined in red with its message under it;
+- a section holding one opens, and stays open until you fix the field or
+  remove the row;
+- sections you had open stay open.
 
 ### Declaring the roles an SSP uses
 
@@ -326,6 +345,28 @@ Confirm with **Change baseline to "…"**. The SSP page then says what was done,
 and the change is recorded in the audit log. A **published** SSP's baseline is
 fixed: create a copy to change it. The API does the same through
 `GET` / `POST /api/v1/ssp_documents/:id/change_baseline`.
+
+## Bringing an SSP up to its baseline
+
+An SSP can hold fewer controls than its baseline selects. For example, an
+imported SSP with 41 controls on a baseline that selects 370 shows
+"0 of 370 responses answered" but lists only its 41 controls. While anything
+is missing, the SSP page offers **Bring up to baseline** (not on a published
+SSP). It shows, before anything changes:
+
+- the controls the baseline selects that the SSP lacks, added with every item
+  ready to answer;
+- the items missing from controls the SSP already has, added.
+
+Nothing that exists is changed or removed, answers included, and controls
+outside the baseline are left alone. Confirm with **Add … controls and …
+items**. The SSP page then says what was added, and the addition is recorded
+in the audit log. Running it again adds nothing. The API does the same through
+`GET` / `POST /api/v1/ssp_documents/:id/bring_up_to_baseline`.
+
+Items come from the stored catalog behind the baseline. If a control's items
+(a., b., c., …) still don't appear, that catalog holds no item breakdown for
+the control; re-import the catalog with its parts.
 
 ## How to export an SSP
 
